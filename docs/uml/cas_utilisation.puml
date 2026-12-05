@@ -1,0 +1,41 @@
+@startuml cas_utilisation
+' Issue #5 — UML v1 — Responsable : M3
+' Rendu : extension PlantUML de VS Code, ou https://www.plantuml.com/plantuml
+!pragma layout smetana
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Développeur" as Dev
+actor "Chef de projet" as CP
+actor "Data scientist" as DS
+
+rectangle "Bug Predictor" {
+  usecase "Coller du code Python" as UC1
+  usecase "Téléverser des fichiers .py" as UC2
+  usecase "Consulter le classement\ndes fonctions et fichiers à risque" as UC3
+  usecase "Importer le dataset KC1" as UC4
+  usecase "Prétraiter les données" as UC5
+  usecase "Entraîner et comparer\nles modèles" as UC6
+  usecase "Évaluer le modèle" as UC7
+  usecase "Analyser un dépôt Git\n(optionnel, F7)" as UC8
+  usecase "Exporter les scores\n(optionnel, F8)" as UC9
+}
+
+Dev --> UC1
+Dev --> UC2
+Dev --> UC3
+CP --> UC2
+CP --> UC3
+CP --> UC8
+CP --> UC9
+DS --> UC4
+DS --> UC6
+DS --> UC7
+
+UC1 ..> UC3 : <<include>>
+UC2 ..> UC3 : <<include>>
+UC6 ..> UC5 : <<include>>
+UC5 ..> UC4 : <<include>>
+UC7 ..> UC6 : <<extend>>
+@enduml
