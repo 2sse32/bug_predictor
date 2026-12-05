@@ -1,0 +1,102 @@
+@startuml classes_v1
+' Issue #5 — UML v1 — Responsable : M3
+' Version 1 (jour 1) : à mettre à jour au jour 5 avec les signatures réelles du code.
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+hide empty members
+
+package data {
+  interface DatasetAdapter <<Adapter>> {
+    + load(path: str) : DataFrame
+  }
+  class ArffAdapter
+  class CsvAdapter
+  class DataLoader {
+    - adapter : DatasetAdapter
+    + load(path: str) : DataFrame
+  }
+  DatasetAdapter <|.. ArffAdapter
+  DatasetAdapter <|.. CsvAdapter
+  DataLoader o--> DatasetAdapter
+}
+
+package utils {
+  class Preprocessor {
+    + clean(df) : DataFrame
+    + split(df) : tuple
+    + fit_transform(X) : ndarray
+    + resample(X, y) : tuple
+  }
+  class FeatureExtractor {
+    + extract(source: str, filename: str) : DataFrame
+  }
+  class "decorators" as Decorators <<Decorator>> {
+    + log_call(func)
+    + timed(func)
+  }
+}
+
+package core {
+  interface ModelStrategy <<Strategy>> {
+    + name : str
+    + fit(X, y)
+    + predict_proba(X) : ndarray
+  }
+  class LogisticRegressionModel
+  class RandomForestModel
+  class XGBoostModel
+  class HyperparameterOptimizer {
+    + optimize(model: ModelStrategy, X, y) : ModelStrategy
+  }
+  ModelStrategy <|.. LogisticRegressionModel
+  ModelStrategy <|.. RandomForestModel
+  ModelStrategy <|.. XGBoostModel
+  HyperparameterOptimizer ..> ModelStrategy
+}
+
+package pipeline {
+  class BugPipelineBuilder <<Builder>> {
+    + with_loader(loader) : BugPipelineBuilder
+    + with_preprocessor(p) : BugPipelineBuilder
+    + with_model(model: ModelStrategy) : BugPipelineBuilder
+    + with_evaluator(e) : BugPipelineBuilder
+    + build() : BugPredictionPipeline
+  }
+  class BugPredictionPipeline {
+    + run() : dict
+  }
+  class Trainer {
+    + train_all(models) : dict
+    + select_best() : ModelStrategy
+    + save(path: str)
+  }
+  class Evaluator {
+    + evaluate(model, X_test, y_test) : dict
+    + plot_confusion_matrix()
+    + plot_roc_curve()
+  }
+  BugPipelineBuilder ..> BugPredictionPipeline : crée
+  BugPredictionPipeline --> DataLoader
+  BugPredictionPipeline --> Preprocessor
+  BugPredictionPipeline --> ModelStrategy
+  BugPredictionPipeline --> Evaluator
+  Trainer --> BugPipelineBuilder
+}
+
+package app {
+  class Predictor <<Singleton>> {
+    - {static} _instance : Predictor
+    - model
+    + {static} get_instance() : Predictor
+    + predict(source: str, filename: str) : dict
+  }
+  class "api (Flask)" as Api {
+    + GET /health
+    + POST /predict
+  }
+  Api --> Predictor
+  Predictor --> FeatureExtractor
+}
+
+Trainer ..> Predictor : best_model.joblib
+@enduml
