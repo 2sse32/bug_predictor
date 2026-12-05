@@ -1,0 +1,21 @@
+{
+  "model": "simulation",
+  "files": [
+    {
+      "filename": "panier.py",
+      "score": 0.81,
+      "functions": [
+        {"name": "Panier.total", "line": 12, "score": 0.81},
+        {"name": "Panier.ajouter", "line": 4, "score": 0.22}
+      ]
+    },
+    {
+      "filename": "stats.py",
+      "score": 0.47,
+      "functions": [
+        {"name": "ecart_type", "line": 30, "score": 0.47},
+        {"name": "moyenne", "line": 1, "score": 0.12}
+      ]
+    }
+  ]
+}
