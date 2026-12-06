@@ -5,8 +5,8 @@ Application qui estime le risque de bug de chaque fonction, puis de chaque fichi
 
 Mini-projet du module Génie Logiciel & IA — FSSM, année universitaire 2026–2027.
 
-> **État : jour 2 sur 4.** L'application fonctionne de bout en bout : modèle entraîné, API de prédiction
-> et interface web. Les jours 3 et 4 ajoutent les tests de bout en bout, Docker, le rapport et la présentation.
+> **État : jour 3 sur 4.** Application complète, testée de bout en bout et conteneurisée.
+> Le jour 4 finalise le rapport, la présentation et la version v1.0.
 
 ## Équipe
 
@@ -36,8 +36,19 @@ git clone <url-du-depot>
 cd bug_predictor
 python3.11 -m venv .venv
 source .venv/bin/activate        # Windows : .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # application + outils de test et de qualité
 ```
+
+`requirements.txt` ne contient que ce qu'il faut pour exécuter l'application (utilisé par Docker).
+
+## Docker
+
+```bash
+docker build -t bug-predictor .
+docker run --rm -p 8000:8000 bug-predictor     # puis ouvrir http://localhost:8000
+```
+
+L'image contient le modèle entraîné et sert l'interface et l'API avec gunicorn.
 
 ## Utilisation
 
@@ -62,7 +73,7 @@ Le format des requêtes et réponses de l'API est décrit dans [`docs/api_contra
 ```
 bug_predictor/
 ├── data/          schéma du jeu (dataset.py), chargement CSV/ARFF (loader.py, Adapter), dataset.csv
-├── utils/         prétraitement + SMOTE, extraction des features, métriques
+├── utils/         prétraitement + SMOTE, extraction des features, métriques, décorateurs
 ├── core/          interface ModelStrategy, 3 modèles (Strategy), recherche d'hyperparamètres
 ├── pipeline/      Builder du pipeline, entraînement, évaluation
 ├── models/        modèle retenu (best_model.joblib)
@@ -70,7 +81,7 @@ bug_predictor/
 ├── interface/     page web (HTML, CSS, JavaScript)
 ├── tests/         tests pytest
 ├── notebooks/     validation du jeu et prototype des features
-└── docs/          décisions techniques, contrat de l'API, UML, maquette
+└── docs/          décisions, résultats, contrat de l'API, UML (Mermaid), maquette
 ```
 
 ## Contribuer
