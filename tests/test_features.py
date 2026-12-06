@@ -1,12 +1,17 @@
-"""Tests de l'extraction des features (issue #13).
+"""Tests de l'extraction des features (issue #13) et de la compatibilité avec le modèle (#17)."""
 
-Le test de compatibilité avec le modèle entraîné (issue #17) est ajouté dans ce fichier au jour 3.
-"""
+import warnings
+from pathlib import Path
 
+import joblib
 import pytest
 
+import utils.features as features_module
+from app.predictor import MODEL_PATH
 from data.dataset import FEATURES
+from data.loader import DataLoader
 from utils.features import ID_COLUMNS, MODULE_BLOCK, extract_features, halstead
+from utils.preprocessing import clean
 
 EXAMPLE = """
 def moyenne(valeurs):
@@ -95,3 +100,39 @@ def test_fichier_vide_aucune_ligne():
 def test_code_invalide_leve_syntaxerror():
     with pytest.raises(SyntaxError):
         extract_features("def f(:\n")
+
+
+# --- Compatibilité entre l'entraînement et l'inférence (issue #17) ----------------------------
+
+MODEL_MISSING = pytest.mark.skipif(
+    not MODEL_PATH.exists(), reason="lancer python -m pipeline.trainer"
+)
+
+
+@MODEL_MISSING
+def test_le_modele_attend_exactement_les_colonnes_extraites():
+    """Échoue si entraînement et extraction n'ont plus les mêmes colonnes, dans le même ordre."""
+    bundle = joblib.load(MODEL_PATH)
+    extracted = extract_features(EXAMPLE).columns[len(ID_COLUMNS) :].tolist()
+    assert bundle["features"] == extracted == FEATURES
+    assert list(bundle["pipeline"].feature_names_in_) == FEATURES
+
+
+@MODEL_MISSING
+def test_le_modele_accepte_la_sortie_de_l_extraction_sans_avertissement():
+    bundle = joblib.load(MODEL_PATH)
+    table = extract_features(EXAMPLE)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # un avertissement sklearn sur les colonnes ferait échouer
+        proba = bundle["pipeline"].predict_proba(table[FEATURES])[:, 1]
+    assert proba.shape == (len(table),)
+    assert ((proba >= 0) & (proba <= 1)).all()
+
+
+def test_les_features_python_restent_dans_les_plages_de_kc1():
+    """Garde-fou de la décision D4 : les médianes Halstead restent du même ordre que KC1."""
+    kc1, _ = clean(DataLoader().load())
+    table = extract_features(Path(features_module.__file__).read_text(encoding="utf-8"))
+    for column in ["NUM_UNIQUE_OPERATORS", "NUM_UNIQUE_OPERANDS", "HALSTEAD_DIFFICULTY"]:
+        ratio = table[column].median() / kc1[column].median()
+        assert 0.33 < ratio < 3, f"{column} : ratio des médianes {ratio:.2f}"
