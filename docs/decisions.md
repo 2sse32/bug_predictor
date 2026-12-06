@@ -114,6 +114,25 @@ Les chiffres viennent des notebooks `notebooks/01_validation_dataset.ipynb` et
   gérés par `app.js` et `style.css`. Vérifié dans un navigateur sans réseau.
 - **Même serveur pour l'interface et l'API** (`flask --app interface.app run`) : pas de configuration CORS.
 
+## D9 — UML final en Mermaid
+
+- **Responsable :** Hassan (UML final, jour 3)
+- **Problème :** les diagrammes PlantUML du jour 1 demandent un outil externe pour être affichés, et ils
+  ne correspondaient plus au code (par exemple, les classes `Preprocessor` et `FeatureExtractor` sont
+  devenues des fonctions).
+- **Choix :** diagramme de classes et diagrammes de séquence réécrits en Mermaid d'après le code réel
+  (`docs/uml/classes.md`, `docs/uml/sequences.md`). GitHub les affiche directement ; les images PNG sont
+  exportées pour le rapport. Le diagramme de cas d'utilisation PlantUML du jour 1 reste valable.
+
+## D10 — Dépendances séparées et image Docker
+
+- **Responsable :** Yassine (issue #19)
+- **Choix :** `requirements.txt` ne contient que l'exécution (dont gunicorn) ; `requirements-dev.txt`
+  ajoute tests, qualité et Jupyter. L'image Docker installe seulement le premier, ce qui la garde légère ;
+  la CI installe le second.
+- **Image :** `python:3.11-slim`, bibliothèque OpenMP (`libgomp1`) requise par XGBoost, utilisateur non
+  administrateur, gunicorn sur le port 8000, vérification de santé sur `/health`.
+
 ---
 
 ## Références

@@ -1,3 +1,5 @@
+# Dépendances d'exécution (application, entraînement). Outils de développement : requirements-dev.txt
+
 # Données et ML
 pandas>=2.1
 numpy>=1.26
@@ -11,14 +13,6 @@ matplotlib>=3.8
 # Métriques du code source
 radon>=6.0
 
-# API et interface
+# API, interface et serveur de production
 flask>=3.0
-
-# Tests et qualité
-pytest>=8.0
-pytest-cov>=5.0
-flake8>=7.0
-black>=24.0
-
-# Notebooks
-jupyter>=1.0
+gunicorn>=22.0

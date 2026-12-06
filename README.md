@@ -1,5 +1,7 @@
 # Bug Predictor
 
+![CI](https://github.com/2sse32/bug_predictor/actions/workflows/ci.yml/badge.svg)
+
 Application qui estime le risque de bug de chaque fonction, puis de chaque fichier, d'un code Python,
 à partir d'un modèle de Machine Learning entraîné sur le jeu public NASA KC1.
 
