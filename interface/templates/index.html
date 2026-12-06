@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bug Predictor</title>
+  <!-- Bootstrap ne sert qu'à l'apparence : sans réseau, la page reste fonctionnelle. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('interface.static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar bg-dark navbar-dark mb-4">
+    <div class="container">
+      <span class="navbar-brand fw-semibold">Bug Predictor</span>
+      <span class="navbar-text small" id="model-info">Prédiction des fonctions à risque</span>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+    <div id="mock-banner" class="alert alert-warning small" hidden>
+      Mode simulé : la réponse vient de <code>mock_response.json</code>, pas du modèle.
+    </div>
+
+    <div class="row g-4">
+      <section class="col-lg-5">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <ul class="nav nav-tabs mb-3" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-tab="tab-code" type="button" role="tab">Coller du code</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" data-tab="tab-files" type="button" role="tab">Téléverser des fichiers</button>
+              </li>
+            </ul>
+            <div>
+              <div id="tab-code" role="tabpanel">
+                <label class="form-label small text-secondary" for="code">Code Python</label>
+                <textarea id="code" class="form-control mb-3" rows="14" spellcheck="false"
+                          placeholder="def ma_fonction(x):&#10;    return x + 1"></textarea>
+              </div>
+              <div id="tab-files" role="tabpanel" hidden>
+                <label class="form-label small text-secondary" for="files">Fichiers .py (20 au maximum)</label>
+                <input id="files" class="form-control mb-3" type="file" accept=".py" multiple>
+              </div>
+            </div>
+            <button id="analyze" class="btn btn-primary w-100" type="button">Analyser</button>
+            <div id="error" class="alert alert-danger small mt-3 mb-0" role="alert" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="col-lg-7">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="h6 mb-3">Classement par risque relatif</h2>
+            <p id="empty" class="text-secondary small">Collez du code ou choisissez des fichiers, puis cliquez sur « Analyser ».</p>
+            <div id="results"></div>
+            <p class="small text-secondary mt-3 mb-0">
+              Score d'un fichier = score maximal de ses fonctions. Le modèle est entraîné sur le jeu NASA KC1 :
+              le score sert à classer les fonctions entre elles, pas à donner une probabilité absolue de bug.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="{{ url_for('interface.static', filename='app.js') }}"></script>
+</body>
+</html>

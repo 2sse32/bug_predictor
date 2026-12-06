@@ -1,0 +1,14 @@
+body { background: #f6f7f9; }
+textarea { font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+.risk { display: flex; align-items: center; gap: .5rem; }
+.risk-track { flex: 1; height: .5rem; background: #e9ecef; border-radius: .25rem; overflow: hidden; }
+.risk-bar { height: 100%; }
+.risk-value { font-variant-numeric: tabular-nums; min-width: 2.5rem; text-align: right; }
+.file-row { cursor: pointer; }
+.function-row td:first-child { padding-left: 1.5rem; }
+
+/* Indispensable au fonctionnement, indépendant de Bootstrap. */
+[hidden] { display: none !important; }
+.risk-high { background: #dc3545; }
+.risk-mid { background: #fd7e14; }
+.risk-low { background: #198754; }
